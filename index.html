@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Calculadora Simples</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --accent: #e25a50;
+      --accent-soft: #fee2e2;
+      --accent-strong: #b91c1c;
+      --border-soft: #e5e7eb;
+
+      --radius-card: 20px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 16px 40px rgba(15, 23, 42, 0.12);
+
+      --fs-xs: 0.78rem;
+      --fs-sm: 0.85rem;
+      --fs-md: 0.95rem;
+      --fs-lg: 1.2rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #fee2e2 0, #f3f4f6 40%, #e5e7eb 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 12px;
+      color: var(--text);
+    }
+
+    /* Layout */
+
+    .calc-layout {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .calc-card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-soft);
+      padding: 18px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Cabeçalho */
+
+    .calc-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .calc-header h1 {
+      font-size: 1.25rem;
+    }
+
+    .calc-header p {
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .calc-tag {
+      font-size: var(--fs-xs);
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      background: #fff7f7;
+      border: 1px solid var(--accent-soft);
+      color: var(--accent-strong);
+    }
+
+    /* Display */
+
+    .calc-display {
+      background: #0f172a;
+      border-radius: 16px;
+      padding: 10px 12px;
+      color: #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 70px;
+    }
+
+    .calc-history {
+      min-height: 18px;
+      font-size: var(--fs-sm);
+      color: #9ca3af;
+      text-align: right;
+      word-wrap: break-word;
+    }
+
+    .calc-output {
+      font-size: 1.8rem;
+      text-align: right;
+      font-weight: 500;
+      word-wrap: break-word;
+    }
+
+    /* Grid de botões */
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 0;
+      font-size: 1rem;
+      background: #f9fafb;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(148, 163, 184, 0.5);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 rgba(148, 163, 184, 0.5);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .btn-operator {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .btn-equal {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 0 rgba(185, 28, 28, 0.6);
+    }
+
+    .btn-equal:active {
+      box-shadow: 0 0 0 rgba(185, 28, 28, 0.6);
+    }
+
+    /* Rodapé */
+
+    .calc-footer {
+      border-top: 1px solid var(--border-soft);
+      padding-top: 8px;
+    }
+
+    .calc-footer p {
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+    }
+
+    /* Responsivo */
+
+    @media (max-width: 480px) {
+      .calc-card {
+        padding: 16px 12px 12px;
+      }
+
+      .calc-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .calc-output {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="calc-layout">
+    <section class="calc-card">
+      <header class="calc-header">
+        <div>
+          <h1>Calculadora</h1>
+          <p>Projeto acadêmico em HTML, CSS e JavaScript puro.</p>
+        </div>
+        <span class="calc-tag">Operações básicas · + − × ÷</span>
+      </header>
+
+      <!-- Display -->
+      <div class="calc-display">
+        <div id="calc-history" class="calc-history"></div>
+        <div id="calc-output" class="calc-output">0</div>
+      </div>
+
+      <!-- Botões -->
+      <div class="calc-grid">
+        <button class="btn btn-secondary" data-action="clear">C</button>
+        <button class="btn btn-secondary" data-action="delete">DEL</button>
+        <button class="btn btn-secondary" data-value="(">(</button>
+        <button class="btn btn-operator" data-value="/">÷</button>
+
+        <button class="btn" data-value="7">7</button>
+        <button class="btn" data-value="8">8</button>
+        <button class="btn" data-value="9">9</button>
+        <button class="btn btn-operator" data-value="*">×</button>
+
+        <button class="btn" data-value="4">4</button>
+        <button class="btn" data-value="5">5</button>
+        <button class="btn" data-value="6">6</button>
+        <button class="btn btn-operator" data-value="-">−</button>
+
+        <button class="btn" data-value="1">1</button>
+        <button class="btn" data-value="2">2</button>
+        <button class="btn" data-value="3">3</button>
+        <button class="btn btn-operator" data-value="+">+</button>
+
+        <button class="btn" data-value="0">0</button>
+        <button class="btn" data-value=".">,</button>
+        <button class="btn" data-value=")">)</button>
+        <button class="btn btn-equal" data-action="equals">=</button>
+      </div>
+
+      <footer class="calc-footer">
+        <p>
+          Este projeto foi desenvolvido para praticar manipulação do DOM, eventos de clique
+          e tratamento simples de expressões matemáticas no navegador.
+        </p>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    const historyEl = document.getElementById("calc-history");
+    const outputEl = document.getElementById("calc-output");
+    const buttons = document.querySelectorAll(".btn");
+
+    let expression = "";        // expressão "real" usada no cálculo (com . * /)
+    let displayExpression = ""; // expressão exibida para o usuário (com vírgula, etc)
+
+    function atualizarDisplay() {
+      historyEl.textContent = displayExpression || "";
+      outputEl.textContent = expression === "" ? "0" : formatarResultado(expression);
+    }
+
+    function formatarResultado(expr) {
+      try {
+        const valor = Function('"use strict";return (' + expr + ")")();
+        if (isNaN(valor)) return "Erro";
+        return valor.toString().replace(".", ",");
+      } catch (e) {
+        return "Erro";
+      }
+    }
+
+    function limparTudo() {
+      expression = "";
+      displayExpression = "";
+      historyEl.textContent = "";
+      outputEl.textContent = "0";
+    }
+
+    function deletarUltimo() {
+      if (!expression) return;
+      expression = expression.slice(0, -1);
+      displayExpression = displayExpression.slice(0, -1);
+      atualizarDisplay();
+    }
+
+    function adicionarValor(value, label) {
+      expression += value;
+      displayExpression += (label ?? value);
+      atualizarDisplay();
+    }
+
+    function calcularResultado() {
+      if (!expression) return;
+      try {
+        const resultado = Function('"use strict";return (' + expression + ")")();
+        if (isNaN(resultado)) {
+          outputEl.textContent = "Erro";
+          return;
+        }
+        historyEl.textContent = displayExpression + " =";
+        const resultadoStr = resultado.toString();
+
+        expression = resultadoStr;
+        displayExpression = resultadoStr.replace(".", ",");
+        outputEl.textContent = displayExpression;
+      } catch (e) {
+        outputEl.textContent = "Erro";
+      }
+    }
+
+    buttons.forEach((btn) => {
+      const action = btn.dataset.action;
+      const value = btn.dataset.value;
+
+      btn.addEventListener("click", () => {
+        if (action === "clear") {
+          limparTudo();
+          return;
+        }
+
+        if (action === "delete") {
+          deletarUltimo();
+          return;
+        }
+
+        if (action === "equals") {
+          calcularResultado();
+          return;
+        }
+
+        if (value !== undefined) {
+          if (value === ".") {
+            // mostra vírgula, mas calcula com ponto
+            adicionarValor(".", ",");
+          } else {
+            adicionarValor(value);
+          }
+        }
+      });
+    });
+
+    atualizarDisplay();
+  </script>
+</body>
+
+</html>
